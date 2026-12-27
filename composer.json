@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
@@ -84,4 +85,9 @@
     },
     "minimum-stability": "stable",
     "prefer-stable": true
+=======
+    "require": {
+        "phpmailer/phpmailer": "^7.5"
+    }
+>>>>>>> df921dc (Initial commit: Proyek KanvasSuara)
 }
