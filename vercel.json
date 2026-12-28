@@ -1,8 +1,6 @@
 {
-  "version": 2,
-  "buildCommand": "",
   "functions": {
-    "api/**/*.php": {
+    "api/*.php": {
       "runtime": "vercel-php@0.6.1"
     }
   },
