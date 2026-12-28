@@ -3,11 +3,15 @@
   "version": "1.0.0",
   "description": "Platform Tiket Pertunjukan Seni KanvasSuara (PHP + Tailwind CSS)",
   "private": true,
+  "engines": {
+    "node": "18.x"
+  },
   "scripts": {
     "dev": "concurrently \"npm run watch:css\" \"npm run serve\"",
     "watch:css": "tailwindcss -c ./assets/js/tailwind.config.js -i ./src/input.css -o ./dist/output.css --watch",
     "serve": "live-server --port=5500 --no-css-inject",
-    "build": "tailwindcss -c ./assets/js/tailwind.config.js -i ./src/input.css -o ./dist/output.css --minify"
+    "build:css": "tailwindcss -c ./assets/js/tailwind.config.js -i ./src/input.css -o ./dist/output.css --minify",
+    "build": "echo \"Build step skipped on Vercel (CSS sudah terkompilasi di dist/output.css)\""
   },
   "devDependencies": {
     "autoprefixer": "^10.5.2",
