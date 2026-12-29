@@ -15,14 +15,26 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
 }
 
 // KONEKSI DATABASE
-$conn = new mysqli("localhost", "root", "", "tiketing_konser");
-if ($conn->connect_error) {
-    die("Koneksi database gagal: " . $conn->connect_error);
-}
+mysqli_report(MYSQLI_REPORT_OFF); // Supaya tidak melempar Fatal Exception
 
-$result = $conn->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
-if (!$result) {
-    die("Query gagal: " . $conn->error);
+$db_host = getenv('DB_HOST') ?: '127.0.0.1';
+$db_user = getenv('DB_USER') ?: 'root';
+$db_pass = getenv('DB_PASS') ?: '';
+$db_name = getenv('DB_NAME') ?: 'tiketing_konser';
+$db_port = (int)(getenv('DB_PORT') ?: 3306);
+
+$conn = new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
+
+$result = null;
+$db_error = null;
+
+if ($conn->connect_error) {
+    $db_error = "Koneksi database gagal: " . $conn->connect_error;
+} else {
+    $result = $conn->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+    if (!$result) {
+        $db_error = "Query gagal: " . $conn->error;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -119,7 +131,11 @@ if (!$result) {
                 </div>
 
                 <div id="event-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <?php if ($result->num_rows > 0): ?>
+                    <?php if ($db_error): ?>
+                        <div class="p-10 text-center border border-red-500/30 col-span-full rounded-2xl bg-red-500/10">
+                            <p class="text-sm font-medium text-red-400"><?= htmlspecialchars($db_error) ?></p>
+                        </div>
+                    <?php elseif ($result && $result->num_rows > 0): ?>
                         <?php while ($event = $result->fetch_assoc()): ?>
                         <div class="event-card bg-[#16161a] border border-gray-900 hover:border-brand-primary/35 rounded-2xl p-5 transition duration-300 flex flex-col justify-between space-y-4 group">
                             <div class="space-y-3">
@@ -141,7 +157,6 @@ if (!$result) {
                                     <p class="text-[9px] uppercase text-brand-muted">Status Event</p>
                                     <p class="text-xs font-bold text-brand-primary">Tersedia</p>
                                 </div>
-                                <!-- Sesuaikan path ini jika file berada di luar folder pages/ atau namanya berbeda -->
                                 <a href="pages/user/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
                             </div>
                         </div>
@@ -178,4 +193,4 @@ if (!$result) {
 
 </body>
 </html>
-<?php $conn->close(); ?>
+<?php if (!$conn->connect_error) $conn->close(); ?>
