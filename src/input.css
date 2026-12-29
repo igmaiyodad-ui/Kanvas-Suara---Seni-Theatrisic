@@ -2,7 +2,217 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tambahan kustomisasi smooth scrolling */
-html {
-  scroll-behavior: smooth;
+/* =========================================================
+   1. BASE / GLOBAL
+   ========================================================= */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  }
+
+  /* Cegah auto-zoom iOS saat fokus input di layar HP */
+  @media (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* =========================================================
+   2. COMPONENTS
+   ========================================================= */
+@layer components {
+  /* Efek hover glow kartu */
+  .glow-hover {
+    transition: all 0.3s ease;
+  }
+  .glow-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px -15px rgba(220, 38, 38, 0.4);
+  }
+
+  /* Google Sign-In responsif */
+  #buttonDiv {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  #buttonDiv iframe {
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+
+  /* Radio card pilihan tiket di detail-konser.php */
+  .pilih:has(input:checked) {
+    border: 2px solid #dc2626;
+  }
+  .pilih:has(input:checked) .bulat {
+    border: 2px solid #dc2626;
+  }
+  .pilih:has(input:checked) .bulat::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: #dc2626;
+  }
+
+  /* Select custom panah */
+  select.custom-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.9rem;
+  }
+}
+
+/* =========================================================
+   3. UTILITIES
+   ========================================================= */
+@layer utilities {
+  /* Sembunyikan scrollbar horizontal */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Scrollbar tipis untuk modal admin */
+  .custom-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: rgba(220, 38, 38, 0.3);
+    border-radius: 10px;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(220, 38, 38, 0.5);
+  }
+
+  /* Filter event landing page */
+  .hidden-event {
+    display: none !important;
+  }
+
+  .via-brand-dark {
+    --tw-gradient-to: rgb(127 29 29 / 0);
+    --tw-gradient-stops: var(--tw-gradient-from), rgb(127 29 29 / 0.35), var(--tw-gradient-to);
+  }
+}
+
+/* =========================================================
+   4. ANIMASI KUSTOM
+   ========================================================= */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 8s infinite;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.toast-in {
+  animation: slideIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.modal-in {
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes pulseLive {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+.live-dot {
+  animation: pulseLive 1.5s infinite;
+}
+
+@keyframes logoutScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.logout-modal-in {
+  animation: logoutScale 0.22s ease-out;
+}
+
+/* =========================================================
+   5. LEAFLET DARK MODE (pages/admin/konser.php)
+   ========================================================= */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #0a0a0c !important;
+  z-index: 10;
+}
+.leaflet-tile {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+.leaflet-control-zoom a {
+  background-color: #16161a !important;
+  color: #9ca3af !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.leaflet-control-zoom a:hover {
+  color: #ffffff !important;
+  background-color: #2a2a35 !important;
+}
+.custom-red-dot {
+  background-color: #dc2626;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #16161a;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.8);
+  position: relative;
+  z-index: 999 !important;
 }

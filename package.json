@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "tiket-konser",
   "version": "1.0.0",
   "private": true,
@@ -15,5 +16,15 @@
     "live-server": "^1.2.2",
     "postcss": "^8.5.19",
     "tailwindcss": "^3.4.19"
+=======
+  "name": "kanvassuara",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "echo \"Build step skipped on Vercel\""
+>>>>>>> origin/main
   }
 }

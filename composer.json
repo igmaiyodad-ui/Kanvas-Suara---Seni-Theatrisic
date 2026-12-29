@@ -1,5 +1,20 @@
 {
+<<<<<<< HEAD
     "require": {
         "phpmailer/phpmailer": "^7.5"
     }
 }
+=======
+    "name": "kanvassuara/app",
+    "description": "Platform Tiket Pertunjukan Seni KanvasSuara",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
+>>>>>>> origin/main

@@ -154,26 +154,42 @@ $defaultCardPoster = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd8
 
     <!-- NAV BAR -->
     <nav class="border-b border-gray-900 bg-[#0F0F11]/90 backdrop-blur-md sticky top-0 z-50">
-        <div class="flex items-center justify-between h-20 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-            <div class="flex items-center gap-3">
-                <a href="../../index.php" class="flex items-center gap-3 group">
-                    <img src="../../assets/img/logo.png" alt="Logo KanvasSuara"
-                        class="object-contain w-8 h-8 transition duration-300 group-hover:scale-105">
-                    <span class="text-sm font-bold tracking-widest text-white transition sm:text-lg group-hover:text-gray-200">
-                        KANVAS<span class="text-brand-primary">SUARA</span>
-                    </span>
-                </a>
-            </div>
-            <div class="flex items-center gap-3 sm:gap-6 text-[10px] sm:text-xs font-semibold text-gray-400">
-                <a href="./dashboard.php" class="transition hover:text-white">Dashboard</a>
-                <a href="./tiket.php" class="transition hover:text-white whitespace-nowrap">Tiket & Riwayat</a>
-                <a href="./konser.php" class="text-white whitespace-nowrap">Jelajahi Konser</a>
-                <a href="./profile.php" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[9px] sm:text-[10px] font-bold flex-shrink-0">
-                    <?= e($initials) ?>
-                </a>
-            </div>
+    <div class="flex items-center justify-between h-16 sm:h-20 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+        <a href="../../index.php" class="flex items-center gap-2.5">
+            <img src="../../assets/img/logo.png" alt="Logo KanvasSuara" class="object-contain w-7 h-7 sm:w-8 sm:h-8">
+            <span class="text-xs sm:text-lg font-bold tracking-widest text-white">KANVAS<span class="text-brand-primary">SUARA</span></span>
+        </a>
+
+        <!-- Desktop -->
+        <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-400">
+            <a href="./dashboard.php" class="transition hover:text-white">Dashboard</a>
+            <a href="./tiket.php" class="transition hover:text-white whitespace-nowrap">Tiket & Riwayat</a>
+            <a href="./konser.php" class="transition hover:text-white whitespace-nowrap">Jelajah Konser</a>
+            <a href="./profile.php" class="w-8 h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[10px] font-bold">
+                <?= e($initials) ?>
+            </a>
         </div>
-    </nav>
+
+        <!-- Mobile -->
+        <div class="flex items-center gap-2 md:hidden">
+            <a href="./profile.php" class="w-8 h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[10px] font-bold">
+                <?= e($initials) ?>
+            </a>
+            <button type="button" onclick="document.getElementById('userMobileMenu').classList.toggle('hidden')" aria-label="Menu" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="userMobileMenu" class="hidden md:hidden border-t border-gray-900 bg-[#121215] px-4 py-3 space-y-1">
+        <a href="./dashboard.php" class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Dashboard</a>
+        <a href="./tiket.php" class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Tiket & Riwayat</a>
+        <a href="./konser.php" class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Jelajah Konser</a>
+        <a href="./profile.php" class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Profil Saya</a>
+        <a href="../logout.php" class="block px-3 py-2.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10">Keluar</a>
+    </div>
+</nav>
 
     <main class="flex-grow w-full px-4 py-6 mx-auto space-y-8 max-w-7xl sm:px-6 lg:px-8">
         

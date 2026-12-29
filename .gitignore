@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+/includes/config_wa.local.php
 .env
 .env.backup
 .env.production

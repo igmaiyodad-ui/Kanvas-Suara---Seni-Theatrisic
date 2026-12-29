@@ -6,8 +6,10 @@ if (empty($_SESSION['user_id'])) {
 }
 
 $role = (int) ($_SESSION['role'] ?? 1);
-if ($role === 3) go('../admin/dashboard.php');
-if ($role === 2) go('../panitia/dashboard.php');
+if ($role === 3)
+    go('../admin/dashboard.php');
+if ($role === 2)
+    go('../panitia/dashboard.php');
 
 $userId = (int) $_SESSION['user_id'];
 
@@ -35,24 +37,47 @@ function db_one(string $sql, ...$params): ?array
 
 function formatTanggalIndo(?string $dateStr, bool $short = false): string
 {
-    if (!$dateStr) return '-';
+    if (!$dateStr)
+        return '-';
     $bulanPanjang = [
-        1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        1 => 'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember'
     ];
     $bulanSingkat = [
-        1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+        1 => 'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'Mei',
+        'Jun',
+        'Jul',
+        'Agu',
+        'Sep',
+        'Okt',
+        'Nov',
+        'Des'
     ];
     $ts = strtotime($dateStr);
-    if (!$ts) return $dateStr;
+    if (!$ts)
+        return $dateStr;
     $bulan = $short ? $bulanSingkat : $bulanPanjang;
     return date('d', $ts) . ' ' . $bulan[(int) date('n', $ts)] . ' ' . date('Y', $ts);
 }
 
 function formatRupiah($angka): string
 {
-    if ($angka === null || (float) $angka === 0.0) return 'Gratis';
+    if ($angka === null || (float) $angka === 0.0)
+        return 'Gratis';
     return 'IDR ' . number_format((float) $angka, 0, ',', '.');
 }
 
@@ -92,6 +117,7 @@ $riwayatList = db_all(
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -112,43 +138,75 @@ $riwayatList = db_all(
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
     </style>
 </head>
+
 <body class="bg-[#0F0F11] text-white font-sans antialiased min-h-screen flex flex-col justify-between">
 
     <!-- NAVBAR -->
     <nav class="border-b border-gray-900 bg-[#0F0F11]/90 backdrop-blur-md sticky top-0 z-50">
-        <div class="flex items-center justify-between h-20 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-            <div class="flex items-center gap-3">
-                <a href="../../index.php" class="flex items-center gap-3 group">
-                    <img src="../../assets/img/logo.png" alt="Logo KanvasSuara"
-                        class="object-contain w-8 h-8 transition duration-300 group-hover:scale-105">
-                    <span class="text-sm font-bold tracking-widest text-white transition sm:text-lg group-hover:text-gray-200">
-                        KANVAS<span class="text-brand-primary">SUARA</span>
-                    </span>
-                </a>
-            </div>
-            <div class="flex items-center gap-3 sm:gap-6 text-[10px] sm:text-xs font-semibold text-gray-400">
+        <div class="flex items-center justify-between h-16 sm:h-20 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <a href="../../index.php" class="flex items-center gap-2.5">
+                <img src="../../assets/img/logo.png" alt="Logo KanvasSuara"
+                    class="object-contain w-7 h-7 sm:w-8 sm:h-8">
+                <span class="text-xs sm:text-lg font-bold tracking-widest text-white">KANVAS<span
+                        class="text-brand-primary">SUARA</span></span>
+            </a>
+
+            <!-- Desktop -->
+            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-400">
                 <a href="./dashboard.php" class="transition hover:text-white">Dashboard</a>
-                <a href="./tiket.php" class="transition hover:text-white whitespace-nowrap">Tiket Saya</a>
-                <a href="./riwayat.php" class="text-white whitespace-nowrap">Riwayat</a>
+                <a href="./tiket.php" class="transition hover:text-white whitespace-nowrap">Tiket & Riwayat</a>
                 <a href="./konser.php" class="transition hover:text-white whitespace-nowrap">Jelajah Konser</a>
-                <a href="./profile.php" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[9px] sm:text-[10px] font-bold flex-shrink-0">
+                <a href="./profile.php"
+                    class="w-8 h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[10px] font-bold">
                     <?= e($initials) ?>
                 </a>
             </div>
+
+            <!-- Mobile -->
+            <div class="flex items-center gap-2 md:hidden">
+                <a href="./profile.php"
+                    class="w-8 h-8 rounded-full bg-brand-primary/20 border border-brand-primary flex items-center justify-center text-brand-primary text-[10px] font-bold">
+                    <?= e($initials) ?>
+                </a>
+                <button type="button" onclick="document.getElementById('userMobileMenu').classList.toggle('hidden')"
+                    aria-label="Menu"
+                    class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="userMobileMenu" class="hidden md:hidden border-t border-gray-900 bg-[#121215] px-4 py-3 space-y-1">
+            <a href="./dashboard.php"
+                class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Dashboard</a>
+            <a href="./tiket.php"
+                class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Tiket &
+                Riwayat</a>
+            <a href="./konser.php"
+                class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Jelajah Konser</a>
+            <a href="./profile.php"
+                class="block px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/5">Profil Saya</a>
+            <a href="../logout.php"
+                class="block px-3 py-2.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10">Keluar</a>
         </div>
     </nav>
 
     <!-- MAIN CONTENT -->
     <main class="flex-grow w-full max-w-4xl px-4 py-10 mx-auto space-y-8 sm:px-6 lg:px-8">
-        
+
         <div class="space-y-1">
             <h1 class="text-xl font-extrabold tracking-tight">Riwayat Transaksi</h1>
-            <p class="text-xs text-brand-muted">Pantau status pembayaran, tagihan aktif, serta riwayat pembelian tiket Anda.</p>
+            <p class="text-xs text-brand-muted">Pantau status pembayaran, tagihan aktif, serta riwayat pembelian tiket
+                Anda.</p>
         </div>
 
         <div class="space-y-4">
@@ -173,10 +231,12 @@ $riwayatList = db_all(
                         $hargaClass = 'text-gray-500';
                     }
                     ?>
-                    <div class="bg-[#16161a] border border-gray-900 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div
+                        class="bg-[#16161a] border border-gray-900 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div class="space-y-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="<?= $badgeClass ?> border text-[9px] px-2.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                                <span
+                                    class="<?= $badgeClass ?> border text-[9px] px-2.5 py-0.5 rounded font-bold uppercase tracking-wider">
                                     <?= e($badgeText) ?>
                                 </span>
                                 <span class="text-[10px] font-mono text-gray-500"><?= e($r['kode_pesanan']) ?></span>
@@ -193,7 +253,8 @@ $riwayatList = db_all(
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between w-full gap-6 pt-3 border-t border-gray-900 md:justify-end md:w-auto md:pt-0 md:border-t-0">
+                        <div
+                            class="flex items-center justify-between w-full gap-6 pt-3 border-t border-gray-900 md:justify-end md:w-auto md:pt-0 md:border-t-0">
                             <div class="text-left md:text-right">
                                 <p class="text-[9px] text-brand-muted uppercase font-semibold">Total Bayar</p>
                                 <p class="text-sm font-extrabold <?= $hargaClass ?> mt-0.5">
@@ -203,20 +264,24 @@ $riwayatList = db_all(
 
                             <?php if ($statusPesanan === 3 || $statusBayar === 1): ?>
                                 <?php if (!empty($r['kode_unik'])): ?>
-                                    <a href="../eticket.php?kode=<?= urlencode($r['kode_unik']) ?>" class="bg-[#0F0F11] border border-gray-800 hover:border-brand-primary/40 text-white font-semibold py-2 px-4 rounded-xl text-xs transition whitespace-nowrap">
+                                    <a href="../eticket.php?kode=<?= urlencode($r['kode_unik']) ?>"
+                                        class="bg-[#0F0F11] border border-gray-800 hover:border-brand-primary/40 text-white font-semibold py-2 px-4 rounded-xl text-xs transition whitespace-nowrap">
                                         E-Ticket &rarr;
                                     </a>
                                 <?php else: ?>
-                                    <span class="px-4 py-2 text-xs font-semibold text-gray-400 bg-[#0F0F11] border border-gray-800 rounded-xl whitespace-nowrap">
+                                    <span
+                                        class="px-4 py-2 text-xs font-semibold text-gray-400 bg-[#0F0F11] border border-gray-800 rounded-xl whitespace-nowrap">
                                         Lunas
                                     </span>
                                 <?php endif; ?>
                             <?php elseif ($statusPesanan === 2 || $statusPesanan === 1): ?>
-                                <a href="../pembayaran.php?id=<?= (int) $r['id'] ?>" class="bg-brand-primary hover:bg-opacity-95 text-white font-bold py-2 px-4 rounded-xl text-xs transition whitespace-nowrap">
+                                <a href="../pembayaran.php?id=<?= (int) $r['id'] ?>"
+                                    class="bg-brand-primary hover:bg-opacity-95 text-white font-bold py-2 px-4 rounded-xl text-xs transition whitespace-nowrap">
                                     Bayar &rarr;
                                 </a>
                             <?php else: ?>
-                                <button disabled class="px-4 py-2 text-xs font-semibold text-gray-600 bg-transparent border border-gray-900 opacity-50 cursor-not-allowed rounded-xl whitespace-nowrap">
+                                <button disabled
+                                    class="px-4 py-2 text-xs font-semibold text-gray-600 bg-transparent border border-gray-900 opacity-50 cursor-not-allowed rounded-xl whitespace-nowrap">
                                     Tutup
                                 </button>
                             <?php endif; ?>
@@ -228,7 +293,8 @@ $riwayatList = db_all(
                     <p class="text-sm font-bold text-gray-300">Belum ada riwayat transaksi</p>
                     <p class="text-xs text-brand-muted">Semua transaksi pembelian tiket Anda akan tercatat di sini.</p>
                     <div class="pt-2">
-                        <a href="./konser.php" class="inline-block bg-brand-primary hover:bg-opacity-95 text-white font-bold py-2.5 px-6 rounded-xl text-xs uppercase tracking-wider transition">
+                        <a href="./konser.php"
+                            class="inline-block bg-brand-primary hover:bg-opacity-95 text-white font-bold py-2.5 px-6 rounded-xl text-xs uppercase tracking-wider transition">
                             Jelajahi Konser &rarr;
                         </a>
                     </div>
@@ -244,4 +310,5 @@ $riwayatList = db_all(
     </footer>
 
 </body>
+
 </html>
