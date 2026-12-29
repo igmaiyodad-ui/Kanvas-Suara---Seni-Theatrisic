@@ -23,7 +23,7 @@ $db_pass = getenv('DB_PASS') ?: '';
 $db_name = getenv('DB_NAME') ?: 'tiketing_konser';
 $db_port = (int)(getenv('DB_PORT') ?: 3306);
 
-$conn = new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
+$conn = @new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
 
 $result = null;
 $db_error = null;
