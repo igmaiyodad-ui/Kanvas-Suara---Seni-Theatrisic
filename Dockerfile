@@ -1,6 +1,6 @@
 FROM php:8.2-apache
 
-# Aktifkan ekstensi PHP yang dibutuhkan dan mod_rewrite Apache
+# Install ekstensi PHP yang dibutuhkan
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -18,12 +18,12 @@ WORKDIR /var/www/html
 # Salin semua file proyek
 COPY . /var/www/html/
 
-# Install dependency PHP (Composer)
+# Install dependency PHP
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist || true
 
-# Atur izin folder agar Apache bisa membaca dan menulis (storage/cache)
+# Atur izin folder
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
-# Gunakan port 80
-EXPOSE 80
+# Pastikan Apache mendengarkan port dari $PORT (default 80)
+CMD bash -c "PORT=\${PORT:-80}; sed -i \"s/80/\${PORT}/g\" /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf && apache2-foreground"
