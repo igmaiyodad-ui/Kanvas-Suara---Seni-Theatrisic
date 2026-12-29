@@ -142,7 +142,7 @@ if (!$result) {
                                     <p class="text-xs font-bold text-brand-primary">Tersedia</p>
                                 </div>
                                 <!-- Sesuaikan path ini jika file berada di luar folder pages/ atau namanya berbeda -->
-                                <a href="pages/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
+                                <a href="pages/user/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
                             </div>
                         </div>
                         <?php endwhile; ?>
