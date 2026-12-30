@@ -4,10 +4,11 @@ RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libzip-dev \
-    && docker-php-ext-install mysqli pdo pdo_mysql zip \
+    libpq-dev \
+    && docker-php-ext-install mysqli pdo pdo_mysql pdo_pgsql pgsql zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
-
+    
 # Hilangkan warning AH00558
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
