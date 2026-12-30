@@ -1,9 +1,22 @@
 <?php
 session_start();
 require_once __DIR__ . '/../auth/google-config.php';
-$conn = new mysqli("localhost", "root", "", "tiketing_konser");
-if ($conn->connect_error) {
-    die("Koneksi database gagal: " . $conn->connect_error);
+
+// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
+$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
+$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
+$db_pass = getenv('DB_PASS') ?: '';
+$db_name = getenv('DB_NAME') ?: 'postgres';
+$db_port = (int)(getenv('DB_PORT') ?: 5432);
+
+try {
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5,
+    ]);
+} catch (PDOException $e) {
+    die("Koneksi database gagal: " . $e->getMessage());
 }
 
 // Simpan konser tujuan
@@ -45,10 +58,9 @@ if (isset($_SESSION['user_id'])) {
 // Login otomatis dari "Ingat perangkat ini"
 if (isset($_COOKIE['remember_user'])) {
     $hash = hash('sha256', $_COOKIE['remember_user']);
-    $stmt = $conn->prepare("SELECT id, nama, role FROM users WHERE remember_token = ?");
-    $stmt->bind_param("s", $hash);
-    $stmt->execute();
-    if ($row = $stmt->get_result()->fetch_assoc()) {
+    $stmt = $pdo->prepare("SELECT id, nama, role FROM users WHERE remember_token = :token LIMIT 1");
+    $stmt->execute([':token' => $hash]);
+    if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         masuk($row);
     }
 }
@@ -57,10 +69,9 @@ $error = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = $_POST['email'] ?? '';
-    $stmt = $conn->prepare("SELECT id, nama, password, role FROM users WHERE email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $row = $stmt->get_result()->fetch_assoc();
+    $stmt = $pdo->prepare("SELECT id, nama, password, role FROM users WHERE email = :email LIMIT 1");
+    $stmt->execute([':email' => $email]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row) {
         $error = "Email tidak terdaftar. Silakan daftar terlebih dahulu.";
@@ -70,9 +81,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (isset($_POST['remember'])) {
             $token = bin2hex(random_bytes(32));
             $hash = hash('sha256', $token);
-            $up = $conn->prepare("UPDATE users SET remember_token = ? WHERE id = ?");
-            $up->bind_param("si", $hash, $row['id']);
-            $up->execute();
+            $up = $pdo->prepare("UPDATE users SET remember_token = :token WHERE id = :id");
+            $up->execute([':token' => $hash, ':id' => $row['id']]);
             setcookie('remember_user', $token, time() + 86400 * 30, "/", "", false, true);
         } else {
             setcookie('remember_user', '', time() - 3600, "/");
@@ -242,4 +252,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </script>
 </body>
 </html>
-<?php $conn->close(); ?>
+<?php $pdo = null; ?>
