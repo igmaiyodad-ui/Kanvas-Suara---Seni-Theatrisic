@@ -2,7 +2,7 @@
 // KONEKSI DATABASE (SUPABASE / POSTGRESQL)
 $db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
 $db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
-$db_pass = getenv('DB_PASS') ?: 'Igmaida113344';
+$db_pass = getenv('DB_PASS') ?: '';
 $db_name = getenv('DB_NAME') ?: 'postgres';
 $db_port = (int)(getenv('DB_PORT') ?: 5432);
 
