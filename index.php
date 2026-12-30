@@ -5,7 +5,7 @@ require_once __DIR__ . '/koneksi/konek.php';
 // LOGOUT
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     $uid = $_SESSION['user_id'] ?? null;
-    if ($uid && isset($pdo)) {
+    if ($uid && isset($pdo) && $pdo instanceof PDO) {
         $up = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
         $up->execute([':id' => (int) $uid]);
     }
@@ -32,13 +32,17 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
 
 // Ambil daftar konser aktif dari Supabase PostgreSQL
 $events = [];
-$db_error = null;
+$db_error = $db_error ?? null;
 
-try {
-    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
-    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    $db_error = "Koneksi database gagal: " . $e->getMessage();
+if (isset($pdo) && $pdo instanceof PDO) {
+    try {
+        $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        $db_error = "Query gagal: " . $e->getMessage();
+    }
+} elseif (!$db_error) {
+    $db_error = "Koneksi database gagal: objek PDO tidak tersedia.";
 }
 
 // Ambil event untuk Spotlight (prioritaskan ID 1 atau event pertama)
