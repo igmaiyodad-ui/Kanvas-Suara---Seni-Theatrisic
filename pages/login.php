@@ -1,5 +1,27 @@
 <?php
+<<<<<<< HEAD
 require __DIR__ . '/../includes/app.php';
+=======
+session_start();
+require_once __DIR__ . '/../auth/google-config.php';
+
+// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
+$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
+$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
+$db_pass = getenv('DB_PASS') ?: '';
+$db_name = getenv('DB_NAME') ?: 'postgres';
+$db_port = (int)(getenv('DB_PORT') ?: 5432);
+
+try {
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5,
+    ]);
+} catch (PDOException $e) {
+    die("Koneksi database gagal: " . $e->getMessage());
+}
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['konser'])) {
     $_SESSION['tujuan_konser'] = (int) $_GET['konser'];
@@ -17,9 +39,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ((int) $u['status'] !== 1) {
         $error = $daftar['nonaktif'];
     } else {
+<<<<<<< HEAD
         isi_sesi($u);
         if (isset($_POST['remember'])) ingat($u['id']);
         arahkan();
+=======
+        unset($_SESSION['tujuan_konser']);
+    }
+}
+
+function arahkan($role) {
+    if ($role == 3) {
+        $url = "admin/dashboard.php";
+    } elseif ($role == 2) {
+        $url = "panitia/dashboard.php";
+    } elseif (!empty($_SESSION['tujuan_konser'])) {
+        $url = "detail-konser.php?id=" . $_SESSION['tujuan_konser'];
+        unset($_SESSION['tujuan_konser']);
+    } else {
+        $url = "user/dashboard.php";
+    }
+    header("Location: $url");
+    exit;
+}
+
+function masuk($row) {
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $row['id'];
+    $_SESSION['nama'] = $row['nama'];
+    $_SESSION['role'] = $row['role'];
+    arahkan($row['role']);
+}
+
+if (isset($_SESSION['user_id'])) {
+    arahkan($_SESSION['role'] ?? 1);
+}
+
+// Login otomatis dari "Ingat perangkat ini"
+if (isset($_COOKIE['remember_user'])) {
+    $hash = hash('sha256', $_COOKIE['remember_user']);
+    $stmt = $pdo->prepare("SELECT id, nama, role FROM users WHERE remember_token = :token LIMIT 1");
+    $stmt->execute([':token' => $hash]);
+    if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        masuk($row);
+    }
+}
+
+$error = '';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $email = $_POST['email'] ?? '';
+    $stmt = $pdo->prepare("SELECT id, nama, password, role FROM users WHERE email = :email LIMIT 1");
+    $stmt->execute([':email' => $email]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$row) {
+        $error = "Email tidak terdaftar. Silakan daftar terlebih dahulu.";
+    } elseif (!password_verify($_POST['password'] ?? '', $row['password'] ?? '')) {
+        $error = "Kata sandi salah. Silakan coba lagi.";
+    } else {
+        if (isset($_POST['remember'])) {
+            $token = bin2hex(random_bytes(32));
+            $hash = hash('sha256', $token);
+            $up = $pdo->prepare("UPDATE users SET remember_token = :token WHERE id = :id");
+            $up->execute([':token' => $hash, ':id' => $row['id']]);
+            setcookie('remember_user', $token, time() + 86400 * 30, "/", "", false, true);
+        } else {
+            setcookie('remember_user', '', time() - 3600, "/");
+        }
+        masuk($row);
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
     }
 }
 ?>
@@ -188,4 +277,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         };
     </script>
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+<?php $pdo = null; ?>
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927

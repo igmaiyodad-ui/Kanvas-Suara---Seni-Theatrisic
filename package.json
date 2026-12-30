@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "kanvassuara",
   "version": "1.0.0",
   "private": true,
@@ -7,5 +8,23 @@
   },
   "scripts": {
     "build": "echo \"Build step skipped on Vercel\""
+=======
+  "name": "tiket-konser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend view - Platform Tiket Konser (Tailwind CSS, siap ditemplating ke Laravel)",
+  "scripts": {
+    "dev": "concurrently \"npm run watch:css\" \"npm run serve\"",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "serve": "live-server --port=5500 --no-css-inject",
+    "build": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.5.2",
+    "concurrently": "^9.0.1",
+    "live-server": "^1.2.2",
+    "postcss": "^8.5.19",
+    "tailwindcss": "^3.4.19"
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
   }
 }

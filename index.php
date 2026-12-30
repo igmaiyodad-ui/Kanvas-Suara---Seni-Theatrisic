@@ -24,6 +24,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     }
     session_destroy();
 
+<<<<<<< HEAD
     go('index.php');
 }
 
@@ -38,6 +39,29 @@ foreach ($events as $ev) {
         $spotlight = $ev;
         break;
     }
+=======
+// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
+$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
+$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
+$db_pass = getenv('DB_PASS') ?: '';
+$db_name = getenv('DB_NAME') ?: 'postgres';
+$db_port = (int)(getenv('DB_PORT') ?: 5432);
+
+$events = [];
+$db_error = null;
+
+try {
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5, // Agar health check tidak hang
+    ]);
+
+    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $db_error = "Koneksi database gagal: " . $e->getMessage();
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
 }
 if (!$spotlight && !empty($events)) {
     $spotlight = $events[0];
@@ -55,7 +79,6 @@ $detailUrlSpotlight = $isLoggedIn
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KanvasSuara - Platform Tiket Pertunjukan Seni</title>
-    <link href="dist/output.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -153,6 +176,7 @@ $detailUrlSpotlight = $isLoggedIn
                 </div>
 
                 <div id="event-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+<<<<<<< HEAD
                     <?php if (!empty($events)): ?>
                         <?php foreach ($events as $event): ?>
                             <?php
@@ -180,6 +204,21 @@ $detailUrlSpotlight = $isLoggedIn
                                     <p class="text-xs line-clamp-2 text-brand-muted">
                                         <?= e($event['deskripsi']) ?>
                                     </p>
+=======
+                    <?php if ($db_error): ?>
+                        <div class="p-10 text-center border border-red-500/30 col-span-full rounded-2xl bg-red-500/10">
+                            <p class="text-sm font-medium text-red-400"><?= htmlspecialchars($db_error) ?></p>
+                        </div>
+                    <?php elseif (!empty($events)): ?>
+                        <?php foreach ($events as $event): ?>
+                        <div class="event-card bg-[#16161a] border border-gray-900 hover:border-brand-primary/35 rounded-2xl p-5 transition duration-300 flex flex-col justify-between space-y-4 group">
+                            <div class="space-y-3">
+                                <div class="relative overflow-hidden border aspect-video rounded-xl bg-gray-950 border-gray-800">
+                                    <img src="<?= !empty($event['poster']) ? htmlspecialchars($event['poster']) : 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?q=80&w=600&auto=format&fit=crop' ?>"
+                                         alt="<?= htmlspecialchars($event['nama']) ?>"
+                                         class="object-cover w-full h-full transition duration-500 group-hover:scale-105">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
                                 </div>
                                 <div class="flex items-center justify-between pt-4 border-t border-gray-900">
                                     <div>
@@ -191,6 +230,17 @@ $detailUrlSpotlight = $isLoggedIn
                                     </a>
                                 </div>
                             </div>
+<<<<<<< HEAD
+=======
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-900">
+                                <div>
+                                    <p class="text-[9px] uppercase text-brand-muted">Status Event</p>
+                                    <p class="text-xs font-bold text-brand-primary">Tersedia</p>
+                                </div>
+                                <a href="pages/user/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
+                            </div>
+                        </div>
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
                         <?php endforeach; ?>
                     <?php else: ?>
                         <div class="p-10 text-center border border-gray-800 border-dashed col-span-full rounded-2xl bg-gray-900/30">
@@ -227,4 +277,9 @@ $detailUrlSpotlight = $isLoggedIn
     </footer>
 
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+<?php $pdo = null; ?>
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927

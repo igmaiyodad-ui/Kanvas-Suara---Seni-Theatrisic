@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
     "name": "kanvassuara/app",
     "description": "Platform Tiket Pertunjukan Seni KanvasSuara",
     "type": "project",
@@ -9,5 +10,9 @@
     "config": {
         "optimize-autoloader": true,
         "sort-packages": true
+=======
+    "require": {
+        "phpmailer/phpmailer": "^7.5"
+>>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
     }
 }

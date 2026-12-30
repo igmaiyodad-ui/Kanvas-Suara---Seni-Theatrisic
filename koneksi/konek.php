@@ -1,29 +1,22 @@
-<?php
-// =========================================================
-// KONEKSI DATABASE TERPUSAT - KanvasSuara
-// =========================================================
+// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
+$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
+$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
+$db_pass = getenv('DB_PASS') ?: 'Igmaida113344';
+$db_name = getenv('DB_NAME') ?: 'postgres';
+$db_port = (int)(getenv('DB_PORT') ?: 5432);
 
-if (!defined('DB_HOST')) define('DB_HOST', '127.0.0.1');
-if (!defined('DB_USER')) define('DB_USER', 'root');
-if (!defined('DB_PASS')) define('DB_PASS', '');
-if (!defined('DB_NAME')) define('DB_NAME', 'tiketing_konser');
+$events = [];
+$db_error = null;
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+try {
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5, // Agar health check tidak hang
+    ]);
 
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-$conn->set_charset('utf8mb4');
-
-if (!function_exists('q')) {
-    /**
-     * Helper query universal (SELECT / INSERT / UPDATE / DELETE)
-     */
-    function q($sql, ...$p) {
-        global $conn;
-        $s = $conn->prepare($sql);
-        if ($p) {
-            $s->bind_param(str_repeat('s', count($p)), ...$p);
-        }
-        $s->execute();
-        return $s->get_result();
-    }
+    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $db_error = "Koneksi database gagal: " . $e->getMessage();
 }
