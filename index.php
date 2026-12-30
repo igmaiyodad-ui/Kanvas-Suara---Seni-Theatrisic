@@ -1,11 +1,13 @@
 <?php
-require __DIR__ . '/includes/app.php';
+session_start();
+require_once __DIR__ . '/koneksi/konek.php';
 
 // LOGOUT
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     $uid = $_SESSION['user_id'] ?? null;
-    if ($uid) {
-        q('UPDATE users SET remember_token = NULL WHERE id = ?', (int) $uid);
+    if ($uid && isset($pdo)) {
+        $up = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
+        $up->execute([':id' => (int) $uid]);
     }
 
     if (isset($_COOKIE['remember_user'])) {
@@ -24,13 +26,20 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     }
     session_destroy();
 
-<<<<<<< HEAD
-    go('index.php');
+    header("Location: index.php");
+    exit;
 }
 
-// Ambil daftar konser aktif
-$result = $conn->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
-$events = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+// Ambil daftar konser aktif dari Supabase PostgreSQL
+$events = [];
+$db_error = null;
+
+try {
+    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $db_error = "Koneksi database gagal: " . $e->getMessage();
+}
 
 // Ambil event untuk Spotlight (prioritaskan ID 1 atau event pertama)
 $spotlight = null;
@@ -39,29 +48,6 @@ foreach ($events as $ev) {
         $spotlight = $ev;
         break;
     }
-=======
-// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
-$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
-$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
-$db_pass = getenv('DB_PASS') ?: '';
-$db_name = getenv('DB_NAME') ?: 'postgres';
-$db_port = (int)(getenv('DB_PORT') ?: 5432);
-
-$events = [];
-$db_error = null;
-
-try {
-    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
-    $pdo = new PDO($dsn, $db_user, $db_pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_TIMEOUT => 5, // Agar health check tidak hang
-    ]);
-
-    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
-    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    $db_error = "Koneksi database gagal: " . $e->getMessage();
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
 }
 if (!$spotlight && !empty($events)) {
     $spotlight = $events[0];
@@ -109,7 +95,7 @@ $detailUrlSpotlight = $isLoggedIn
                 <div class="flex items-center gap-3 sm:gap-4">
                     <?php if ($isLoggedIn): ?>
                         <span class="text-xs font-semibold text-gray-300">
-                            Halo, <span class="text-brand-primary"><?= e($_SESSION['nama'] ?? 'User') ?></span>
+                            Halo, <span class="text-brand-primary"><?= htmlspecialchars($_SESSION['nama'] ?? 'User') ?></span>
                         </span>
                         <?php if ((int) ($_SESSION['role'] ?? 1) === 3): ?>
                             <a href="pages/admin/dashboard.php" class="px-4 py-2.5 text-xs font-bold text-white bg-white/10 hover:bg-white/15 rounded-xl transition">Dashboard</a>
@@ -138,7 +124,7 @@ $detailUrlSpotlight = $isLoggedIn
 
                 <div class="relative flex flex-col justify-end w-full p-6 overflow-hidden border border-gray-900 rounded-3xl bg-gradient-to-br from-brand-primary/30 via-brand-dark to-black min-h-[350px] md:min-h-[420px] md:p-10 lg:p-12 shadow-2xl group">
                     <div class="absolute inset-0 transition duration-700 ease-out bg-center bg-cover select-none opacity-40 mix-blend-luminosity group-hover:scale-105"
-                         style="background-image: url('<?= e($spotlight['poster'] ?? 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=1200&auto=format&fit=crop') ?>');"></div>
+                         style="background-image: url('<?= htmlspecialchars($spotlight['poster'] ?? 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=1200&auto=format&fit=crop') ?>');"></div>
                     <div class="absolute inset-0 bg-gradient-to-t from-[#0F0F11] via-[#0F0F11]/60 to-transparent"></div>
 
                     <div class="relative z-10 max-w-2xl space-y-4">
@@ -147,21 +133,21 @@ $detailUrlSpotlight = $isLoggedIn
                             <span class="px-2.5 py-0.5 text-[9px] font-bold border rounded bg-amber-500/10 text-amber-400 border-amber-500/25">Tiket Presale Segera Habis!</span>
                         </div>
                         <h2 class="text-3xl font-extrabold leading-tight tracking-tight text-white md:text-5xl">
-                            <?= e($spotlight['nama'] ?? 'Simfoni Distorsi Kontemporer: Gema Suara Mahasiswa') ?>
+                            <?= htmlspecialchars($spotlight['nama'] ?? 'Simfoni Distorsi Kontemporer: Gema Suara Mahasiswa') ?>
                         </h2>
                         <p class="max-w-xl text-xs leading-relaxed md:text-sm text-brand-muted">
-                            <?= e($spotlight['deskripsi'] ?? 'Kolaborasi epik pertunjukan musik distorsi modern berpadu aransemen orkestra megah. Menghadirkan bintang tamu band nasional ternama yang dikurasi langsung oleh divisi musik KanvasSuara.') ?>
+                            <?= htmlspecialchars($spotlight['deskripsi'] ?? 'Kolaborasi epik pertunjukan musik distorsi modern berpadu aransemen orkestra megah. Menghadirkan bintang tamu band nasional ternama yang dikuratori langsung oleh divisi musik KanvasSuara.') ?>
                         </p>
                         <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center md:gap-8">
                             <div class="flex gap-4 text-xs font-medium text-white">
                                 <span class="flex items-center gap-1">
-                                    📅 <?= e($spotlight ? date('d M Y', strtotime($spotlight['tanggal'])) : '15 Nov 2026') ?>
+                                    📅 <?= htmlspecialchars($spotlight ? date('d M Y', strtotime($spotlight['tanggal'])) : '15 Nov 2026') ?>
                                 </span>
                                 <span>
-                                    📍 <?= e($spotlight['lokasi'] ?? 'Selasar Budaya Hall') ?>
+                                    📍 <?= htmlspecialchars($spotlight['lokasi'] ?? 'Selasar Budaya Hall') ?>
                                 </span>
                             </div>
-                            <a href="<?= e($detailUrlSpotlight) ?>" class="inline-flex items-center justify-center bg-brand-primary hover:bg-opacity-95 text-white text-xs font-extrabold px-6 py-3.5 rounded-xl transition transform hover:-translate-y-0.5 duration-200 shadow-lg shadow-brand-primary/20">
+                            <a href="<?= htmlspecialchars($detailUrlSpotlight) ?>" class="inline-flex items-center justify-center bg-brand-primary hover:bg-opacity-95 text-white text-xs font-extrabold px-6 py-3.5 rounded-xl transition transform hover:-translate-y-0.5 duration-200 shadow-lg shadow-brand-primary/20">
                                 <?= $isLoggedIn ? 'Amankan Tiket Sekarang →' : 'Login untuk Pesan Tiket →' ?>
                             </a>
                         </div>
@@ -176,8 +162,11 @@ $detailUrlSpotlight = $isLoggedIn
                 </div>
 
                 <div id="event-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-<<<<<<< HEAD
-                    <?php if (!empty($events)): ?>
+                    <?php if ($db_error): ?>
+                        <div class="p-10 text-center border border-red-500/30 col-span-full rounded-2xl bg-red-500/10">
+                            <p class="text-sm font-medium text-red-400"><?= htmlspecialchars($db_error) ?></p>
+                        </div>
+                    <?php elseif (!empty($events)): ?>
                         <?php foreach ($events as $event): ?>
                             <?php
                             $detailUrl = $isLoggedIn
@@ -187,8 +176,8 @@ $detailUrlSpotlight = $isLoggedIn
                             <div class="event-card bg-[#16161a] border border-gray-900 hover:border-brand-primary/35 rounded-2xl p-5 transition duration-300 flex flex-col justify-between space-y-4 group">
                                 <div class="space-y-3">
                                     <div class="relative overflow-hidden border aspect-video rounded-xl bg-gray-950 border-gray-800">
-                                        <img src="<?= !empty($event['poster']) ? e($event['poster']) : 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?q=80&w=600&auto=format&fit=crop' ?>"
-                                             alt="<?= e($event['nama']) ?>"
+                                        <img src="<?= !empty($event['poster']) ? htmlspecialchars($event['poster']) : 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?q=80&w=600&auto=format&fit=crop' ?>"
+                                             alt="<?= htmlspecialchars($event['nama']) ?>"
                                              class="object-cover w-full h-full transition duration-500 group-hover:scale-105">
                                         <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                                     </div>
@@ -199,48 +188,22 @@ $detailUrlSpotlight = $isLoggedIn
                                         </span>
                                     </div>
                                     <h4 class="text-base font-bold tracking-tight text-white transition group-hover:text-brand-primary">
-                                        <?= e($event['nama']) ?>
+                                        <?= htmlspecialchars($event['nama']) ?>
                                     </h4>
                                     <p class="text-xs line-clamp-2 text-brand-muted">
-                                        <?= e($event['deskripsi']) ?>
+                                        <?= htmlspecialchars($event['deskripsi']) ?>
                                     </p>
-=======
-                    <?php if ($db_error): ?>
-                        <div class="p-10 text-center border border-red-500/30 col-span-full rounded-2xl bg-red-500/10">
-                            <p class="text-sm font-medium text-red-400"><?= htmlspecialchars($db_error) ?></p>
-                        </div>
-                    <?php elseif (!empty($events)): ?>
-                        <?php foreach ($events as $event): ?>
-                        <div class="event-card bg-[#16161a] border border-gray-900 hover:border-brand-primary/35 rounded-2xl p-5 transition duration-300 flex flex-col justify-between space-y-4 group">
-                            <div class="space-y-3">
-                                <div class="relative overflow-hidden border aspect-video rounded-xl bg-gray-950 border-gray-800">
-                                    <img src="<?= !empty($event['poster']) ? htmlspecialchars($event['poster']) : 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?q=80&w=600&auto=format&fit=crop' ?>"
-                                         alt="<?= htmlspecialchars($event['nama']) ?>"
-                                         class="object-cover w-full h-full transition duration-500 group-hover:scale-105">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
                                 </div>
                                 <div class="flex items-center justify-between pt-4 border-t border-gray-900">
                                     <div>
                                         <p class="text-[9px] uppercase text-brand-muted">Status Event</p>
                                         <p class="text-xs font-bold text-brand-primary">Tersedia</p>
                                     </div>
-                                    <a href="<?= e($detailUrl) ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">
+                                    <a href="<?= htmlspecialchars($detailUrl) ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">
                                         Detail Event
                                     </a>
                                 </div>
                             </div>
-<<<<<<< HEAD
-=======
-                            <div class="flex items-center justify-between pt-4 border-t border-gray-900">
-                                <div>
-                                    <p class="text-[9px] uppercase text-brand-muted">Status Event</p>
-                                    <p class="text-xs font-bold text-brand-primary">Tersedia</p>
-                                </div>
-                                <a href="pages/user/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
-                            </div>
-                        </div>
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
                         <?php endforeach; ?>
                     <?php else: ?>
                         <div class="p-10 text-center border border-gray-800 border-dashed col-span-full rounded-2xl bg-gray-900/30">
@@ -277,9 +240,5 @@ $detailUrlSpotlight = $isLoggedIn
     </footer>
 
 </body>
-<<<<<<< HEAD
-</html>
-=======
 </html>
 <?php $pdo = null; ?>
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927

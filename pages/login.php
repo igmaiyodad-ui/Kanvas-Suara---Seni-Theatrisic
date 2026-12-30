@@ -1,49 +1,13 @@
 <?php
-<<<<<<< HEAD
-require __DIR__ . '/../includes/app.php';
-=======
 session_start();
 require_once __DIR__ . '/../auth/google-config.php';
+require_once __DIR__ . '/../koneksi/konek.php';
 
-// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
-$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
-$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
-$db_pass = getenv('DB_PASS') ?: '';
-$db_name = getenv('DB_NAME') ?: 'postgres';
-$db_port = (int)(getenv('DB_PORT') ?: 5432);
-
-try {
-    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
-    $pdo = new PDO($dsn, $db_user, $db_pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_TIMEOUT => 5,
-    ]);
-} catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
-}
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
-
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['konser'])) {
-    $_SESSION['tujuan_konser'] = (int) $_GET['konser'];
-}
-if (!empty($_SESSION['user_id'])) arahkan();
-
-$daftar = ['google' => 'Login Google gagal, silakan coba lagi.', 'nonaktif' => 'Akun Anda dinonaktifkan.'];
-$error = $daftar[$_GET['error'] ?? ''] ?? '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    cek_csrf();
-    $u = q('SELECT * FROM users WHERE email = ?', trim($_POST['email']))->fetch_assoc();
-    if (!$u || !password_verify($_POST['password'], $u['password'] ?? '')) {
-        $error = 'Email atau kata sandi salah. Jika mendaftar dengan Google, pakai tombol Google.';
-    } elseif ((int) $u['status'] !== 1) {
-        $error = $daftar['nonaktif'];
+// Simpan konser tujuan
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    if (isset($_GET['konser'])) {
+        $_SESSION['tujuan_konser'] = (int) $_GET['konser'];
     } else {
-<<<<<<< HEAD
-        isi_sesi($u);
-        if (isset($_POST['remember'])) ingat($u['id']);
-        arahkan();
-=======
         unset($_SESSION['tujuan_konser']);
     }
 }
@@ -85,18 +49,21 @@ if (isset($_COOKIE['remember_user'])) {
     }
 }
 
-$error = '';
+$daftar = ['google' => 'Login Google gagal, silakan coba lagi.', 'nonaktif' => 'Akun Anda dinonaktifkan.'];
+$error = $daftar[$_GET['error'] ?? ''] ?? '';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $email = $_POST['email'] ?? '';
-    $stmt = $pdo->prepare("SELECT id, nama, password, role FROM users WHERE email = :email LIMIT 1");
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+    $stmt = $pdo->prepare("SELECT id, nama, password, role, status FROM users WHERE email = :email LIMIT 1");
     $stmt->execute([':email' => $email]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row) {
         $error = "Email tidak terdaftar. Silakan daftar terlebih dahulu.";
     } elseif (!password_verify($_POST['password'] ?? '', $row['password'] ?? '')) {
-        $error = "Kata sandi salah. Silakan coba lagi.";
+        $error = "Kata sandi salah. Jika mendaftar dengan Google, pakai tombol Google.";
+    } elseif (isset($row['status']) && (int) $row['status'] !== 1) {
+        $error = $daftar['nonaktif'];
     } else {
         if (isset($_POST['remember'])) {
             $token = bin2hex(random_bytes(32));
@@ -108,7 +75,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             setcookie('remember_user', '', time() - 3600, "/");
         }
         masuk($row);
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
     }
 }
 ?>
@@ -164,14 +130,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
 
             <?php if ($error): ?>
-                <div class="p-3 text-xs text-red-400 border border-red-500/20 bg-red-500/10 rounded-xl relative z-10"><?= e($error) ?></div>
+                <div class="p-3 text-xs text-red-400 border border-red-500/20 bg-red-500/10 rounded-xl relative z-10"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
             <?php if (isset($_GET['reset'])): ?>
                 <div class="p-3 text-xs text-green-400 border border-green-500/20 bg-green-500/10 rounded-xl">Kata sandi berhasil diubah. Silakan masuk.</div>
             <?php endif; ?>
 
             <form action="login.php" method="POST" class="space-y-4 relative z-10">
-                <input type="hidden" name="csrf" value="<?= csrf() ?>">
                 <div class="space-y-1.5">
                     <label for="email" class="text-[10px] font-semibold uppercase tracking-wider text-brand-muted">Alamat Email</label>
                     <div class="relative">
@@ -180,7 +145,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                             </svg>
                         </span>
-                        <input type="email" id="email" name="email" required placeholder="nama@mahasiswa.ac.id" value="<?= e($_POST['email'] ?? '') ?>" class="w-full bg-black/40 border border-white/10 focus:border-red-500 focus:ring-1 focus:ring-red-500/30 rounded-xl pl-10 pr-4 py-3 text-sm sm:text-xs text-white placeholder-gray-600 outline-none transition duration-300">
+                        <input type="email" id="email" name="email" required placeholder="nama@mahasiswa.ac.id" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" class="w-full bg-black/40 border border-white/10 focus:border-red-500 focus:ring-1 focus:ring-red-500/30 rounded-xl pl-10 pr-4 py-3 text-sm sm:text-xs text-white placeholder-gray-600 outline-none transition duration-300">
                     </div>
                 </div>
                 <div class="space-y-1.5">
@@ -233,7 +198,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </footer>
 
     <form id="googleForm" method="POST" action="../auth/google-auth.php">
-        <input type="hidden" name="csrf" value="<?= csrf() ?>">
         <input type="hidden" name="credential">
     </form>
     <script>
@@ -277,9 +241,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         };
     </script>
 </body>
-<<<<<<< HEAD
-</html>
-=======
 </html>
 <?php $pdo = null; ?>
->>>>>>> 79e5d509cd6218493cd51fd451934977df78b927
