@@ -14,27 +14,27 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     exit;
 }
 
-// KONEKSI DATABASE
-mysqli_report(MYSQLI_REPORT_OFF); // Supaya tidak melempar Fatal Exception
-
-$db_host = getenv('DB_HOST') ?: '127.0.0.1';
-$db_user = getenv('DB_USER') ?: 'root';
+// KONEKSI DATABASE (SUPABASE / POSTGRESQL)
+$db_host = getenv('DB_HOST') ?: 'aws-1-ap-southeast-1.pooler.supabase.com';
+$db_user = getenv('DB_USER') ?: 'postgres.lklxwtthqahgraaxkxgr';
 $db_pass = getenv('DB_PASS') ?: '';
-$db_name = getenv('DB_NAME') ?: 'tiketing_konser';
-$db_port = (int)(getenv('DB_PORT') ?: 3306);
+$db_name = getenv('DB_NAME') ?: 'postgres';
+$db_port = (int)(getenv('DB_PORT') ?: 5432);
 
-$conn = @new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
-
-$result = null;
+$events = [];
 $db_error = null;
 
-if ($conn->connect_error) {
-    $db_error = "Koneksi database gagal: " . $conn->connect_error;
-} else {
-    $result = $conn->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
-    if (!$result) {
-        $db_error = "Query gagal: " . $conn->error;
-    }
+try {
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=require";
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5, // Agar health check tidak hang
+    ]);
+
+    $stmt = $pdo->query("SELECT * FROM konser WHERE status = 1 ORDER BY tanggal ASC");
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $db_error = "Koneksi database gagal: " . $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
@@ -135,8 +135,8 @@ if ($conn->connect_error) {
                         <div class="p-10 text-center border border-red-500/30 col-span-full rounded-2xl bg-red-500/10">
                             <p class="text-sm font-medium text-red-400"><?= htmlspecialchars($db_error) ?></p>
                         </div>
-                    <?php elseif ($result && $result->num_rows > 0): ?>
-                        <?php while ($event = $result->fetch_assoc()): ?>
+                    <?php elseif (!empty($events)): ?>
+                        <?php foreach ($events as $event): ?>
                         <div class="event-card bg-[#16161a] border border-gray-900 hover:border-brand-primary/35 rounded-2xl p-5 transition duration-300 flex flex-col justify-between space-y-4 group">
                             <div class="space-y-3">
                                 <div class="relative overflow-hidden border aspect-video rounded-xl bg-gray-950 border-gray-800">
@@ -160,7 +160,7 @@ if ($conn->connect_error) {
                                 <a href="pages/user/detail-konser.php?id=<?= (int) $event['id'] ?>" class="px-4 py-2 text-xs font-bold text-white transition border border-gray-800 bg-[#0F0F11] hover:bg-gray-900 rounded-xl">Detail Event</a>
                             </div>
                         </div>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     <?php else: ?>
                         <div class="p-10 text-center border border-gray-800 border-dashed col-span-full rounded-2xl bg-gray-900/30">
                             <p class="text-sm font-medium text-gray-400">Belum ada jadwal pertunjukan seni yang tersedia saat ini.</p>
@@ -193,4 +193,4 @@ if ($conn->connect_error) {
 
 </body>
 </html>
-<?php if (!$conn->connect_error) $conn->close(); ?>
+<?php $pdo = null; ?>
